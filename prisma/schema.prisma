@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Status {
+  Active
+  Inactive
+}
+
+model User {
+  id                Int          @id  @default(autoincrement())
+  name              String
+  birthday          DateTime
+  cpf               String       @unique
+  email             String       @unique
+  password          String
+  status            Status       @default(Active)
+}
+// Regra de negócio: Após apertar em criar com as informações válidadas, pedirá o código que chegará no email master, no caso, do dono do app/chefe, adicionando esse código, aí sim o user é criado
+
+model Employee {
+  id                Int           @id @default(autoincrement())
+  name              String
+  birthday          DateTime
+  cpf               String
+  startDate         DateTime
+  finalDate         DateTime?
+  companyTenure     String                              // Lógica
+  salary            Float         
+  status            Status        @default(Active)        // Logica, apenas deletar altera
+  departamentId     Int                                   // Logica
+  createdAt         DateTime      @default(now())
+  updateAt          DateTime      @updatedAt
+  // Ideia de implementar o endereço, assim traabalharemos com requisições para buscar o cep
+
+  departament       Departament   @relation(fields: [departamentId], references: [id])
+}
+
+model Departament {
+  id                Int           @id @default(autoincrement())
+  name              String        @unique
+  status            Status        @default(Active)
+  createdAt         DateTime      @default(now())
+  updateAt          DateTime      @updatedAt
+
+  employees         Employee[]
+}

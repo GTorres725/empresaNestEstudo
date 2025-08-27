@@ -1,0 +1,15 @@
+services:
+  mysql: # Nome do serviço, que representa o banco de dados MySQL.
+    image: mysql:8.0 # Usa a imagem oficial do MySQL na versão 8.0.
+    container_name: mysql_container # Nome do container para facilitar a identificação.
+    restart: always # Garante que o container seja reiniciado automaticamente em caso de falha.
+    environment: # Define as variáveis de ambiente para configurar o banco de dados.
+      MYSQL_ROOT_PASSWORD: ${SQL_ROOT_PASSWORD} # Senha do usuário root do MySQL.
+      MYSQL_DATABASE: ${DATABASE_NAME} # Nome do banco de dados que será criado automaticamente.
+    ports:
+      - "3306:3306" # Mapeia a porta 3306 do container para a porta 3306 do host, permitindo acesso externo ao banco.
+    volumes:
+      - mysql_data:/var/lib/mysql # Volume persistente para armazenar os dados do MySQL e evitar perda ao reiniciar o container.
+
+volumes:
+  mysql_data: # Define o volume nomeado para persistência de dados.
